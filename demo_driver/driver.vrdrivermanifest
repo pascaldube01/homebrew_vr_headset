@@ -1,0 +1,7 @@
+{
+  "alwaysActivate": true,
+  "name": "demo_driver",
+  "directory": "",
+  "resourceOnly": false,
+  "hmd_presence": []
+}
