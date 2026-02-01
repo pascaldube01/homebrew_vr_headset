@@ -56,3 +56,5 @@ dkms.conf
 
 # auto-generated build stuff
 build/
+CMakeFiles
+CMakeCache.txt
