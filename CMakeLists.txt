@@ -1,3 +1,5 @@
+# NOTE: building on Windows requires a visual studio generator, see the OpenVR tutorial
+
 cmake_minimum_required(VERSION 3.7.1)
 
 # This is your project name
@@ -57,7 +59,11 @@ find_library(OPENVR_LIBRARIES
 
 set(OPENVR_INCLUDE_DIR ${OPENVR_LIB_DIR}/headers)
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_CURRENT_BINARY_DIR}/${TARGET_NAME}/bin/${ARCH_TARGET}>)
+message(STATUS "current dir ${CMAKE_CURRENT_BINARY_DIR}")
+message(STATUS "target name ${TARGET_NAME}")
+message(STATUS "target arch ${ARCH_TARGET}")
+
+
 
 add_library(${DRIVER_NAME} SHARED
         src/hmd_driver_factory.cpp
@@ -67,14 +73,31 @@ add_library(${DRIVER_NAME} SHARED
         src/controller_device.cpp
         )
 
+
+
+
+
+
+if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_CURRENT_BINARY_DIR}/${TARGET_NAME}/bin/${ARCH_TARGET}>) 
+    message(STATUS "FINAL BIN DIR (Windows target): ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+elseif (${CMAKE_SYSTEM_NAME} MATCHES "Linux")
+    set_target_properties(${DRIVER_NAME} PROPERTIES PREFIX "" ) #on linux cmake adds "lib" ath the beginning the file name, meaning SteamVR will not load it, this prevents the extra "lib"
+    set_target_properties(${DRIVER_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${TARGET_NAME}/bin/${ARCH_TARGET} )
+endif()
+
+
 target_link_libraries(${DRIVER_NAME} PRIVATE ${OPENVR_LIBRARIES})
 target_include_directories(${DRIVER_NAME} PRIVATE ${OPENVR_INCLUDE_DIR})
 
+
+
 # Copy driver assets to output folder
+
 add_custom_command(
         TARGET ${DRIVER_NAME}
-        PRE_BUILD
+        POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_CURRENT_SOURCE_DIR}/${TARGET_NAME}
         ${CMAKE_CURRENT_BINARY_DIR}/${TARGET_NAME}
-)
+    )
